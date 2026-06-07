@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SEOFix Suite</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <section id="loginScreen" class="login-screen">
+      <form id="loginForm" class="login-card">
+        <div class="brand login-brand">
+          <span class="brand-mark">SF</span>
+          <div>
+            <strong>Admin Girişi</strong>
+            <small>SEOFix Suite</small>
+          </div>
+        </div>
+        <label class="field">Kullanıcı adı
+          <input id="adminUsername" autocomplete="username" value="admin" />
+        </label>
+        <label class="field">Şifre
+          <input id="adminPassword" type="password" autocomplete="current-password" value="123456" />
+        </label>
+        <p id="loginError" class="login-error"></p>
+        <button class="primary-button" type="submit">Giriş Yap</button>
+        <p class="muted login-hint">Demo kullanıcı: admin · Şifre: 123456</p>
+      </form>
+    </section>
+
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">SF</span>
+        <div>
+          <strong>SEOFix Suite</strong>
+          <small>Tüm SEO sorunları tek sistemde</small>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Ana menü">
+        <button class="nav-item active" data-view="dashboard">Panel</button>
+        <button class="nav-item" data-view="seoSuite">SEO Suite</button>
+        <button class="nav-item" data-view="chatbot">Chatbot</button>
+        <button class="nav-item" data-view="orders">Siparişler</button>
+        <button class="nav-item" data-view="orderProfit">Sipariş Kârı</button>
+        <button class="nav-item" data-view="products">Ürünler</button>
+        <button class="nav-item" data-view="inventory">Stok</button>
+        <button class="nav-item" data-view="pricing">Fiyat</button>
+        <button class="nav-item" data-view="campaigns">Komisyon Tarifeleri</button>
+        <button class="nav-item" data-view="profit">Kâr</button>
+        <button class="nav-item" data-view="shipping">Kargo</button>
+        <button class="nav-item" data-view="integrations">Entegrasyonlar</button>
+        <button class="nav-item" data-view="reports">Raporlar</button>
+      </nav>
+
+      <div class="sync-card">
+        <span class="status-dot"></span>
+        <div>
+          <strong>Canlı senkron</strong>
+          <small id="lastSync">Az önce güncellendi</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Growth OS</p>
+          <h1 id="pageTitle">Panel</h1>
+        </div>
+        <div class="top-actions">
+          <div class="search">
+            <span>⌕</span>
+            <input id="globalSearch" type="search" placeholder="Sipariş, ürün, kanal ara" />
+          </div>
+          <button class="icon-button" id="syncNow" title="Şimdi senkronize et">↻</button>
+          <button class="primary-button" id="exportBtn">Rapor Al</button>
+          <button class="ghost-button" id="logoutBtn">Çıkış</button>
+        </div>
+      </header>
+      <div id="backendStatus" class="backend-status">Backend kontrol ediliyor...</div>
+      <div id="dataModeStatus" class="backend-status data-mode-status">Veri modu: Demo</div>
+
+      <section id="dashboard" class="view active">
+        <section class="dashboard-summary">
+          <div>
+            <span class="summary-label" id="dashboardRangeLabel">Seçili dönem</span>
+            <h2 id="dashboardSummaryTitle">SEO ve satış operasyonu aynı panelde</h2>
+            <p id="dashboardSummaryText">Teknik SEO, ürün içerikleri, görseller, schema, hız, rakip ve pazar yeri listeleme sorunlarını önceliklendiren satılabilir SaaS kontrol merkezi.</p>
+          </div>
+          <div class="summary-actions">
+            <button class="primary-button" data-view-link="seoSuite">SEO Denetimini Aç</button>
+            <button class="ghost-button" data-view-link="orders">Siparişleri Gör</button>
+            <button class="ghost-button" data-view-link="orderProfit">Kârı İncele</button>
+          </div>
+        </section>
+
+        <div class="metric-grid">
+          <article class="metric">
+            <small>Brüt satış</small>
+            <strong id="grossSalesMetric">₺0</strong>
+            <span id="grossSalesNote" class="positive">Liste satış toplamı</span>
+          </article>
+          <article class="metric">
+            <small>Kupon / indirim</small>
+            <strong id="discountMetric">₺0</strong>
+            <span id="discountMetricNote" class="warning">Satıştan düşülen</span>
+          </article>
+          <article class="metric">
+            <small>Kargo gideri</small>
+            <strong id="shippingExpenseMetric">₺0</strong>
+            <span id="shippingExpenseNote" class="warning">Barem hesabı</span>
+          </article>
+          <article class="metric">
+            <small>Kalan net kâr</small>
+            <strong id="netProfitMetric">₺0</strong>
+            <span id="netProfitMetricNote" class="positive">Tüm giderlerden sonra</span>
+          </article>
+          <article class="metric">
+            <small>Sipariş</small>
+            <strong id="dashboardOrderCountMetric">0</strong>
+            <span id="dashboardOrderCountNote" class="positive">Ciroya dahil</span>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel wide">
+            <div class="panel-head">
+              <div>
+                <h2 id="channelRevenueTitle">Seçili Dönem Kanal Cirosu</h2>
+                <p>İndirim sonrası net satışın kanallara dağılımı</p>
+              </div>
+              <select id="channelRange">
+                <option>Bugün</option>
+                <option>7 gün</option>
+                <option>30 gün</option>
+              </select>
+            </div>
+            <div id="channelChart" class="bar-chart"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Yapılacaklar</h2>
+                <p id="workflowSubtitle">Seçili dönemde takip edilecek operasyon başlıkları</p>
+              </div>
+            </div>
+            <div id="workflowList" class="workflow"></div>
+          </section>
+
+          <section class="panel wide">
+            <div class="panel-head">
+              <div>
+                <h2>Son Siparişler</h2>
+                <p>En güncel kayıtlar ve sipariş kârı</p>
+              </div>
+              <button class="ghost-button" data-view-link="orders">Tümünü Aç</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sipariş</th>
+                    <th>Kanal</th>
+                    <th>Müşteri</th>
+                    <th>Tutar</th>
+                    <th>Kargo</th>
+                    <th>Kâr</th>
+                    <th>Durum</th>
+                  </tr>
+                </thead>
+                <tbody id="recentOrders"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Uyarılar</h2>
+                <p>Stok, fiyat, bağlantı</p>
+              </div>
+            </div>
+            <div id="alertsList" class="alerts"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="seoSuite" class="view">
+        <section class="seo-hero-panel">
+          <div>
+            <span class="summary-label">SEOFIX SUITE</span>
+            <h2>Tüm SEO sorunlarını bulan, önceliklendiren ve düzeltme kuyruğuna alan sistem</h2>
+            <p>Teknik SEO, içerik kalitesi, ürün listeleme, görsel optimizasyon, schema, hız ve rakip açıklarını tek skor altında toplar.</p>
+          </div>
+          <div class="seo-hero-actions">
+            <label class="seo-url-field">
+              <span>Alan adı</span>
+              <input id="seoAuditUrl" value="bubitechh.com" />
+            </label>
+            <button class="primary-button" id="runSeoAudit">Gerçek Tarama</button>
+            <button class="ghost-button" id="queueSeoFixes">HTML Düzeltmesini Aç</button>
+            <button class="ghost-button" id="packageIdeasoftTheme">Ideasoft Tema Paketi</button>
+            <button class="ghost-button" id="createGoogleGrowthKit">Google Görünürlük Kiti</button>
+          </div>
+        </section>
+
+        <div id="seoSuiteMetrics" class="metric-grid seo-metrics"></div>
+
+        <div class="seo-suite-grid">
+          <section class="panel wide">
+            <div class="panel-head">
+              <div>
+                <h2>Sorun Öncelik Haritası</h2>
+                <p>Gelire etkisi, zorluk ve aciliyete göre sıralanmış SEO görevleri</p>
+              </div>
+              <select id="seoIssueFilter">
+                <option value="all">Tüm sorunlar</option>
+                <option value="critical">Kritik</option>
+                <option value="content">İçerik</option>
+                <option value="technical">Teknik</option>
+                <option value="marketplace">Pazar yeri</option>
+              </select>
+            </div>
+            <div id="seoIssueList" class="seo-issue-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Otomasyon Kuyruğu</h2>
+                <p>Onay sonrası uygulanacak düzeltmeler</p>
+              </div>
+            </div>
+            <div id="seoAutomationQueue" class="seo-queue"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Rakip Açıkları</h2>
+                <p>Kazanılabilir kelime ve içerik fırsatları</p>
+              </div>
+            </div>
+            <div id="seoCompetitorGaps" class="seo-gap-list"></div>
+          </section>
+
+          <section class="panel wide">
+            <div class="panel-head">
+              <div>
+                <h2>Gelire Bağlanan SEO Roadmap</h2>
+                <p>İlk 30 günde müşteri için raporlanabilir kazanımlar</p>
+              </div>
+            </div>
+            <div id="seoRoadmap" class="seo-roadmap"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="chatbot" class="view">
+        <section class="chatbot-hero-panel">
+          <div>
+            <span class="summary-label">BUBITECHH CHATBOT</span>
+            <h2>Ideasoft mağazası için yönetilebilir müşteri asistanı</h2>
+            <p>Ürün yönlendirme, kargo, iade, garanti, ödeme ve WhatsApp aktarımını tek panelden yönet.</p>
+          </div>
+          <div class="chatbot-health">
+            <span class="status-dot"></span>
+            <strong id="chatbotHealthTitle">Hazır</strong>
+            <small id="chatbotHealthText">Demo cevap motoru aktif</small>
+          </div>
+        </section>
+
+        <div class="metric-grid">
+          <article class="metric">
+            <small>Cevap kuralı</small>
+            <strong id="chatbotRuleMetric">0</strong>
+            <span class="positive">Panelden yönetilir</span>
+          </article>
+          <article class="metric">
+            <small>Hızlı soru</small>
+            <strong id="chatbotQuickMetric">0</strong>
+            <span class="positive">Ziyaretçiye önerilir</span>
+          </article>
+          <article class="metric">
+            <small>Aktarım</small>
+            <strong>WhatsApp</strong>
+            <span class="warning">Canlı destek yolu</span>
+          </article>
+          <article class="metric">
+            <small>Kurulum</small>
+            <strong>1 Kod</strong>
+            <span class="positive">Ideasoft özel JS alanı</span>
+          </article>
+          <article class="metric">
+            <small>Toplam ziyaretçi</small>
+            <strong id="visitorTotalMetric">0</strong>
+            <span id="visitorTotalNote" class="positive">Site sinyali bekleniyor</span>
+          </article>
+          <article class="metric">
+            <small>Aktif ziyaretçi</small>
+            <strong id="visitorActiveMetric">0</strong>
+            <span class="warning">Son 5 dakika</span>
+          </article>
+        </div>
+
+        <div class="chatbot-grid">
+          <section class="panel chatbot-preview-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Sohbet Testi</h2>
+                <p>Gerçek ziyaretçi akışını panel içinde dene</p>
+              </div>
+              <button class="ghost-button" id="resetChatbotDemo">Sıfırla</button>
+            </div>
+            <div id="chatbotConversation" class="chatbot-conversation"></div>
+            <div id="chatbotQuickReplies" class="chatbot-quick-replies"></div>
+            <form id="chatbotTestForm" class="chatbot-test-form">
+              <input id="chatbotTestInput" placeholder="Örn. Kargo ne zaman gelir?" autocomplete="off" />
+              <button class="primary-button" type="submit">Gönder</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Bot Ayarları</h2>
+                <p>Marka sesi ve aktarım bilgileri</p>
+              </div>
+            </div>
+            <div class="chatbot-settings">
+              <label class="field">Bot adı <input id="chatbotBotName" value="Bubitechh Asistan" /></label>
+              <label class="field">WhatsApp <input id="chatbotWhatsapp" value="905346779100" /></label>
+              <label class="field full-field">Karşılama mesajı
+                <textarea id="chatbotWelcome" rows="4">Merhaba, Bubitechh.com için buradayım. Ürün, kargo, iade ve destek sorularında yardım edebilirim.</textarea>
+              </label>
+              <label class="field full-field">Bilinmeyen soru cevabı
+                <textarea id="chatbotFallback" rows="4">Bu konuda sizi hızlıca doğru yere yönlendirebilirim. İsterseniz sitede arama açayım ya da WhatsApp destek ekibine aktaralım.</textarea>
+              </label>
+              <button class="primary-button" id="saveChatbotSettings">Ayarları Kaydet</button>
+            </div>
+          </section>
+
+          <section class="panel wide">
+            <div class="panel-head">
+              <div>
+                <h2>Cevap Kuralları</h2>
+                <p>Anahtar kelimeye göre otomatik yanıtlar</p>
+              </div>
+              <button class="ghost-button" id="addChatbotRule">Kural Ekle</button>
+            </div>
+            <div id="chatbotRules" class="chatbot-rules"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Ideasoft Kurulum</h2>
+                <p>Panelde özel JavaScript alanına eklenebilir</p>
+              </div>
+              <button class="ghost-button" id="copyChatbotInstall">Kopyala</button>
+            </div>
+            <textarea id="chatbotInstallCode" class="install-code" readonly></textarea>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Ziyaretçi Akışı</h2>
+                <p>Yeni ziyaret geldiğinde panel zil sesi çalar</p>
+              </div>
+              <button class="ghost-button" id="testVisitorBell">Zili Test Et</button>
+            </div>
+            <div id="visitorFeed" class="visitor-feed"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="orders" class="view">
+        <div class="section-toolbar">
+          <label class="toolbar-field">Platform
+            <select id="platformFilter">
+              <option value="Trendyol">Trendyol</option>
+              <option value="Hepsiburada">Hepsiburada</option>
+              <option value="N11">N11</option>
+              <option value="Amazon">Amazon</option>
+              <option value="Shopify">Shopify</option>
+            </select>
+          </label>
+          <label class="toolbar-field">Tarih
+            <select id="orderDateRange">
+              <option value="1">Bugün</option>
+              <option value="3">3 gün</option>
+              <option value="7">7 gün</option>
+              <option value="30">30 gün</option>
+            </select>
+          </label>
+          <label class="toolbar-field">Durum
+            <select id="trendyolStatusFilter">
+              <option value="preparing" selected>Hazırlanacaklar</option>
+              <option value="all">Tümü</option>
+              <option value="Created">Yeni</option>
+              <option value="Picking">Hazırlanıyor</option>
+              <option value="Invoiced">Faturalandı</option>
+              <option value="Shipped">Kargoda</option>
+              <option value="Delivered">Teslim</option>
+              <option value="Cancelled">İptal</option>
+              <option value="Returned">İade</option>
+            </select>
+          </label>
+          <button class="primary-button" id="bulkShipBtn">Toplu Kargo Oluştur</button>
+          <button class="ghost-button" id="fetchTrendyolOrders">Trendyol Siparişlerini Çek</button>
+        </div>
+        <section class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="selectAllOrders" /></th>
+                  <th>Sipariş</th>
+                  <th>Kanal</th>
+                  <th>Kargo</th>
+                  <th>Müşteri</th>
+                  <th>Ürün</th>
+                  <th>Tutar</th>
+                  <th>Kargo Maliyeti</th>
+                  <th>Komisyon</th>
+                  <th>Kâr</th>
+                  <th>Durum</th>
+                  <th>Aksiyon</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="orderProfit" class="view">
+        <div class="section-toolbar">
+          <label class="toolbar-field">Platform
+            <select id="profitOrderPlatform">
+              <option value="Trendyol">Trendyol</option>
+              <option value="all">Tüm kanallar</option>
+            </select>
+          </label>
+          <label class="toolbar-field">Tarih
+            <select id="profitOrderDateRange">
+              <option value="1">Bugün</option>
+              <option value="3">3 gün</option>
+              <option value="7">7 gün</option>
+              <option value="30">30 gün</option>
+            </select>
+          </label>
+          <label class="toolbar-field">Durum
+            <select id="profitOrderStatus">
+              <option value="revenue">Ciroya dahil</option>
+              <option value="all">Tümü</option>
+              <option value="Created">Yeni</option>
+              <option value="Picking">Hazırlanıyor</option>
+              <option value="Invoiced">Faturalandı</option>
+              <option value="Shipped">Kargoda</option>
+              <option value="Delivered">Teslim</option>
+              <option value="Cancelled">İptal</option>
+              <option value="Returned">İade</option>
+            </select>
+          </label>
+          <button class="primary-button" id="fetchOrderProfit">Detaylı Siparişleri Çek</button>
+        </div>
+
+        <div id="orderProfitSummary" class="metric-grid profit-order-metrics"></div>
+
+        <section id="orderProfitHint" class="profit-explain"></section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Sipariş Bazlı Kâr Özeti</h2>
+              <p>Her sipariş için net satıştan giderleri düşüp kalan tutarı gösterir</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="order-profit-table">
+              <thead>
+                <tr>
+                  <th>Sipariş</th>
+                  <th>Ürün</th>
+                  <th>Durum</th>
+                  <th>Net satış</th>
+                  <th>Gider</th>
+                  <th>Kalan</th>
+                  <th>Maliyet</th>
+                  <th>Detay</th>
+                </tr>
+              </thead>
+              <tbody id="orderProfitTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="products" class="view">
+        <div class="section-toolbar">
+          <label class="toolbar-field">Platform
+            <select id="productPlatformFilter">
+              <option value="Trendyol">Trendyol</option>
+              <option value="Hepsiburada">Hepsiburada</option>
+              <option value="N11">N11</option>
+              <option value="Amazon">Amazon</option>
+              <option value="Shopify">Shopify</option>
+            </select>
+          </label>
+          <button class="primary-button" id="newProductBtn">Ürün Ekle</button>
+          <button class="ghost-button" id="fetchTrendyolProducts">Trendyol Ürünlerini Çek</button>
+          <button class="ghost-button" id="publishAllBtn">Tüm Kanallara Yayınla</button>
+        </div>
+        <div id="productDataStatus" class="backend-status data-mode-status">Ürün modu: Canlı veri bekleniyor</div>
+        <section class="panel seo-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Platform SEO Optimizasyonu</h2>
+              <p>Ürün adı, açıklama, kategori, marka, barkod, görsel ve anahtar kelimelerden otomatik skor üretir</p>
+            </div>
+          </div>
+          <div class="seo-rules">
+            <span>Başlık 35-80 karakter</span>
+            <span>Açıklama 120+ karakter</span>
+            <span>Marka ve kategori dolu</span>
+            <span>Barkod ve görsel var</span>
+            <span>3+ anahtar kelime</span>
+            <span>En az bir kanal seçili</span>
+          </div>
+        </section>
+        <div id="productGrid" class="product-grid"></div>
+      </section>
+
+      <section id="inventory" class="view">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Stok Kontrolü</h2>
+              <p>Depo stokları ve kanal rezervleri</p>
+            </div>
+            <button class="primary-button" id="rebalanceStock">Stok Dengele</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Ürün</th>
+                  <th>Depo</th>
+                  <th>Rezerve</th>
+                  <th>Satılabilir</th>
+                  <th>Min.</th>
+                  <th>Durum</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="pricing" class="view">
+        <section class="panel pricing-control-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Ürün Bazlı Fiyat Yönetimi</h2>
+              <p>Trendyol fiyatlarını maliyet, kargo, komisyon ve hedef marja göre hesapla</p>
+            </div>
+            <div class="section-toolbar">
+              <button class="ghost-button" id="fetchPricingProducts">Trendyol Ürünlerini Çek</button>
+              <button class="primary-button" id="applyPricing">Önerileri Hesapla</button>
+            </div>
+          </div>
+          <div class="pricing-settings">
+            <label class="field">Platform
+              <select id="pricingChannel">
+                <option value="Trendyol">Trendyol</option>
+                <option value="Hepsiburada">Hepsiburada</option>
+                <option value="N11">N11</option>
+                <option value="Amazon">Amazon</option>
+                <option value="Shopify">Shopify</option>
+              </select>
+            </label>
+            <label class="field">Varsayılan hedef marj %
+              <input id="pricingDefaultMargin" type="number" value="28" min="0" />
+            </label>
+            <label class="field">Paketleme
+              <input id="pricingPackingCost" type="number" value="18" min="0" />
+            </label>
+            <label class="field">Ek gider
+              <input id="pricingOtherCost" type="number" value="0" min="0" />
+            </label>
+          </div>
+        </section>
+
+        <div class="pricing-layout">
+          <section class="panel wide">
+            <div class="panel-head">
+              <div>
+                <h2>Fiyat Operasyonu</h2>
+                <p>Her üründe önerilen fiyatı gör, onaylayınca Trendyol’a gönder</p>
+              </div>
+            </div>
+            <div id="pricingRules" class="pricing-table-wrap"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Marj Simülatörü</h2>
+                <p>Satış fiyatını kanallara göre hesapla</p>
+              </div>
+            </div>
+            <label class="field">Maliyet
+              <input id="costInput" type="number" value="420" />
+            </label>
+            <label class="field">Hedef marj %
+              <input id="marginInput" type="number" value="28" />
+            </label>
+            <label class="field">Kargo
+              <input id="shippingInput" type="number" value="74" />
+            </label>
+            <div id="priceResult" class="price-result"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="campaigns" class="view">
+        <section class="commission-hero">
+          <div><strong>2,5</strong><span>kata kadar ziyaretlerin satışa dönüş oranında artış gözlemlenmektedir.</span></div>
+          <div><strong>2,5</strong><span>kata kadar siparişlerdeki ortalama ürün adetlerinde artış gözlemlenmektedir.</span></div>
+          <div><strong>%20</strong><span>'ye kadar ortalama sepet tutarında artış gözlemlenmektedir.</span></div>
+          <div><span>Doğru fiyatlandırma ile satışlarınızı artırın.</span></div>
+        </section>
+
+        <section class="panel commission-range-panel">
+          <div id="commissionPeriodTabs" class="commission-period-tabs"></div>
+          <div class="commission-filter-grid">
+            <input id="commissionSearchInput" placeholder="Ürün Adı, Barkod, Model Kodu" />
+            <select id="commissionCategoryFilter"></select>
+            <select id="commissionBrandFilter"></select>
+            <select id="commissionStockFilter">
+              <option value="in-stock">Stokta Olan Ürünler</option>
+              <option value="all">Tüm Ürünler</option>
+              <option value="low-stock">Düşük Stok</option>
+            </select>
+            <select id="commissionSortFilter">
+              <option value="recommended">Önerilen Sıralama</option>
+              <option value="commission-asc">Komisyon Artan</option>
+              <option value="price-desc">Fiyat Azalan</option>
+            </select>
+            <label class="commission-discount-field">İndirim %
+              <input id="commissionDiscountRate" type="number" min="0" max="100" step="0.1" value="0" />
+            </label>
+            <button class="ghost-button" id="clearCommissionFilters">Temizle</button>
+            <button class="primary-button" id="applyCommissionFilters">Filtrele</button>
+          </div>
+          <div class="commission-result-actions">
+            <strong id="commissionFilterResult">Filtreleme Sonucu Toplam 0 ürün</strong>
+            <label class="ghost-button commission-import-button">Haftalık Liste Yükle
+              <input id="commissionImportFile" type="file" accept=".csv,.txt,.json,.xlsx,.xlsm" />
+            </label>
+            <button class="ghost-button" id="commissionExcelUpdate">Excel ile Güncelle</button>
+            <button class="primary-button" id="commissionBulkUpdate" disabled>Seçilenleri Güncelle</button>
+          </div>
+          <div class="table-wrap">
+            <table class="commission-range-table">
+              <thead>
+                <tr>
+                  <th>Ürün Bilgileri</th>
+                  <th>Güncel Fiyat ve Komisyon</th>
+                  <th>1. Fiyat Aralığı</th>
+                  <th>2. Fiyat Aralığı</th>
+                  <th>3. Fiyat Aralığı</th>
+                  <th>4. Fiyat Aralığı</th>
+                  <th>Fiyat Güncelle</th>
+                </tr>
+              </thead>
+              <tbody id="commissionRangeTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="profit" class="view">
+        <div class="profit-layout">
+          <section class="panel profit-form">
+            <div class="panel-head">
+              <div>
+                <h2>Kâr Hesaplama Aracı</h2>
+                <p>Satış fiyatından tüm giderleri düşerek net kârı hesapla</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <label class="field">Kanal
+                <select id="profitChannel"></select>
+              </label>
+              <label class="field">Kategori
+                <input id="profitCategoryInput" placeholder="Kategori / ürün grubu" />
+              </label>
+              <label class="field">KDV dahil satış fiyatı
+                <input id="salePriceInput" type="number" value="2499" min="0" />
+              </label>
+              <label class="field">KDV dahil alış
+                <input id="purchaseVatIncludedInput" type="number" value="1344" min="0" />
+              </label>
+              <label class="field">Kargo maliyeti
+                <input id="profitShippingInput" type="number" value="89" min="0" />
+              </label>
+              <label class="field">Kargo firması
+                <select id="profitCargoCarrier">
+                  <option value="TEX">TEX</option>
+                  <option value="PTT">PTT</option>
+                  <option value="Aras Kargo">Aras Kargo</option>
+                  <option value="Sürat Kargo">Sürat Kargo</option>
+                  <option value="Kolay Gelsin">Kolay Gelsin</option>
+                  <option value="DHL eCommerce">DHL eCommerce</option>
+                  <option value="Yurtiçi Kargo">Yurtiçi Kargo</option>
+                </select>
+              </label>
+              <label class="field">Paketleme
+                <input id="packingInput" type="number" value="0" min="0" />
+              </label>
+              <label class="field">Hizmet bedeli
+                <input id="serviceFeeInput" type="number" value="13.91" min="0" step="0.01" />
+              </label>
+              <label class="field">Ödeme bedeli
+                <input id="paymentFeeInput" type="number" value="0" min="0" step="0.01" />
+              </label>
+              <label class="field">İşlem bedeli
+                <input id="transactionFeeInput" type="number" value="0" min="0" step="0.01" />
+              </label>
+              <label class="field">Reklam / pazarlama
+                <input id="adCostInput" type="number" value="75" min="0" />
+              </label>
+              <label class="field">Komisyon %
+                <input id="commissionInput" type="number" value="18" min="0" />
+              </label>
+              <label class="field">KDV %
+                <input id="vatInput" type="number" value="20" min="0" />
+              </label>
+              <label class="field">Stopaj %
+                <input id="withholdingInput" type="number" value="1" min="0" step="0.1" />
+              </label>
+              <label class="field">Diğer gider
+                <input id="otherCostInput" type="number" value="0" min="0" />
+              </label>
+              <label class="field">Adet
+                <input id="quantityInput" type="number" value="1" min="1" />
+              </label>
+            </div>
+          </section>
+
+          <section class="panel profit-result-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Sonuç</h2>
+                <p>Birim ve toplam kârlılık</p>
+              </div>
+            </div>
+            <div id="profitResult" class="profit-result optimized-profit-result"></div>
+          </section>
+
+          <section class="panel wide">
+            <div class="panel-head">
+              <div>
+                <h2>KDV ve Kesinti Dağılımı</h2>
+                <p>Komisyon, stopaj, ödeme bedeli ve ödenecek KDV ayrımı</p>
+              </div>
+            </div>
+            <div id="profitBreakdown" class="profit-breakdown"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="shipping" class="view">
+        <div id="shippingGrid" class="shipping-grid"></div>
+        <section class="panel shipping-rate-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Trendyol Kargo Baremi</h2>
+              <p>KDV hariç fiyatlardır; kâr hesabında %20 KDV eklenerek uygulanır</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Paket Tutarı</th>
+                  <th>TEX</th>
+                  <th>PTT</th>
+                  <th>Aras</th>
+                  <th>Sürat</th>
+                  <th>Kolay Gelsin</th>
+                  <th>DHL eCommerce</th>
+                  <th>YK</th>
+                </tr>
+              </thead>
+              <tbody id="trendyolRateTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="integrations" class="view">
+        <div class="section-toolbar">
+          <button class="primary-button" id="testConnections">Bağlantıları Test Et</button>
+          <button class="ghost-button" id="saveConfig">Ayarları Kaydet</button>
+        </div>
+        <div id="integrationGrid" class="integration-grid"></div>
+      </section>
+
+      <section id="reports" class="view">
+        <div class="report-grid">
+          <section class="panel wide">
+            <div class="panel-head">
+              <div>
+                <h2>Satış Özeti</h2>
+                <p>Ciro, sipariş ve ortalama sepet</p>
+              </div>
+            </div>
+            <div id="reportBars" class="report-bars"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Çıktılar</h2>
+                <p>Operasyon dosyaları</p>
+              </div>
+            </div>
+            <div class="export-list">
+              <button data-export="orders">Sipariş CSV</button>
+              <button data-export="inventory">Stok CSV</button>
+              <button data-export="pricing">Fiyat CSV</button>
+              <button data-export="integrations">Entegrasyon Durumu</button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="productDialog">
+      <form method="dialog" class="dialog-card">
+        <h2>Detaylı Ürün Girişi</h2>
+        <div class="dialog-grid">
+          <label class="field">Ürün adı <input id="productName" required placeholder="Marka + model + ana özellik" /></label>
+          <label class="field">SKU <input id="productSku" required placeholder="SKU-1007" /></label>
+          <label class="field">Barkod <input id="productBarcode" placeholder="868..." /></label>
+          <label class="field autocomplete-field">Marka
+            <input id="productBrand" placeholder="Marka adı" autocomplete="off" />
+            <input id="productBrandId" type="hidden" />
+            <div id="productBrandSuggestions" class="suggestion-list"></div>
+          </label>
+          <label class="field autocomplete-field">Kategori
+            <input id="productCategory" placeholder="Elektronik / Aksesuar" autocomplete="off" />
+            <div id="productCategorySuggestions" class="suggestion-list"></div>
+          </label>
+          <label class="field">Trendyol kategori kodu <input id="productTrendyolCategory" placeholder="Örn. 12345" /></label>
+          <div id="productAttributePanel" class="attribute-panel full-field"></div>
+          <label class="field">KDV dahil maliyet <input id="productCost" inputmode="decimal" value="420" /></label>
+          <label class="field">Satış fiyatı <input id="productPrice" type="number" value="799" /></label>
+          <label class="field">Stok <input id="productStock" type="number" value="25" /></label>
+          <label class="field">Stok alarm seviyesi <input id="productMinStock" type="number" value="5" /></label>
+          <label class="field">Desi <input id="productDesi" type="number" value="1" step="0.1" /></label>
+          <label class="field">Ağırlık kg <input id="productWeight" type="number" value="0.5" step="0.1" /></label>
+          <label class="field">KDV % <input id="productVat" type="number" value="20" /></label>
+          <label class="field">Trendyol komisyon % <input id="productCommission" inputmode="decimal" value="" placeholder="Örn. 14" /></label>
+          <label class="field">Kargo tercihi
+            <select id="productCargo">
+              <option>Kolay Gelsin</option>
+              <option>Yurtiçi Kargo</option>
+              <option>Aras Kargo</option>
+              <option>Sürat Kargo</option>
+              <option>PTT-TEX</option>
+              <option>DHL eCommerce</option>
+            </select>
+          </label>
+          <label class="field full-field">Görsel URL <input id="productImage" placeholder="https://..." /></label>
+          <label class="field full-field">Anahtar kelimeler <input id="productKeywords" placeholder="kablosuz, bluetooth, hızlı şarj" /></label>
+          <label class="field full-field">Ürün açıklaması
+            <textarea id="productDescription" rows="4" placeholder="Ürünün faydaları, teknik özellikleri, kutu içeriği ve kullanım alanları"></textarea>
+          </label>
+          <fieldset class="channel-field full-field">
+            <legend>Yayınlanacak platformlar</legend>
+            <label><input type="checkbox" name="productChannels" value="Trendyol" checked /> Trendyol</label>
+            <label><input type="checkbox" name="productChannels" value="Hepsiburada" /> Hepsiburada</label>
+            <label><input type="checkbox" name="productChannels" value="N11" /> N11</label>
+            <label><input type="checkbox" name="productChannels" value="Amazon" /> Amazon</label>
+            <label><input type="checkbox" name="productChannels" value="Shopify" checked /> Shopify</label>
+            <label><input type="checkbox" name="productChannels" value="WooCommerce" /> WooCommerce</label>
+            <label><input type="checkbox" name="productChannels" value="Etsy" /> Etsy</label>
+          </fieldset>
+          <label class="switch-field full-field"><input id="productActive" type="checkbox" checked /> Ürün aktif</label>
+        </div>
+        <div class="dialog-actions">
+          <button value="cancel" class="ghost-button">Vazgeç</button>
+          <button id="createProduct" value="default" class="primary-button">Ekle</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="productDetailDialog">
+      <form method="dialog" class="dialog-card">
+        <h2>Ürün İçeriği</h2>
+        <input id="editProductSku" type="hidden" />
+        <div id="editSeoSummary" class="seo-score full-field"></div>
+        <div class="dialog-grid">
+          <label class="field full-field">Ürün başlığı <input id="editProductName" /></label>
+          <label class="field">SKU <input id="editProductSkuVisible" disabled /></label>
+          <label class="field">Barkod <input id="editProductBarcode" /></label>
+          <label class="field autocomplete-field">Marka
+            <input id="editProductBrand" autocomplete="off" />
+            <input id="editProductBrandId" type="hidden" />
+            <div id="editProductBrandSuggestions" class="suggestion-list"></div>
+          </label>
+          <label class="field autocomplete-field">Kategori
+            <input id="editProductCategory" autocomplete="off" />
+            <div id="editProductCategorySuggestions" class="suggestion-list"></div>
+          </label>
+          <label class="field">Trendyol kategori kodu <input id="editProductTrendyolCategory" /></label>
+          <div id="editProductAttributePanel" class="attribute-panel full-field"></div>
+          <label class="field">KDV dahil maliyet <input id="editProductCost" inputmode="decimal" /></label>
+          <label class="field">Satış fiyatı <input id="editProductPrice" type="number" /></label>
+          <label class="field">Stok <input id="editProductStock" type="number" /></label>
+          <label class="field">Stok alarm seviyesi <input id="editProductMinStock" type="number" /></label>
+          <label class="field">Desi <input id="editProductDesi" type="number" step="0.1" /></label>
+          <label class="field">Ağırlık kg <input id="editProductWeight" type="number" step="0.1" /></label>
+          <label class="field">KDV % <input id="editProductVat" type="number" /></label>
+          <label class="field">Trendyol komisyon % <input id="editProductCommission" inputmode="decimal" placeholder="Örn. 14" /></label>
+          <label class="field">Kargo tercihi <input id="editProductCargo" /></label>
+          <label class="field full-field">Görsel dosyası yükle <input id="editProductImageFile" type="file" accept="image/png,image/jpeg,image/webp" /></label>
+          <label class="field full-field">Görsel yolu <input id="editProductImage" readonly /></label>
+          <label class="field full-field">Anahtar kelimeler <input id="editProductKeywords" /></label>
+          <label class="field full-field">Ürün açıklaması
+            <textarea id="editProductDescription" rows="7"></textarea>
+          </label>
+          <div class="product-preview full-field">
+            <img id="editProductPreview" alt="Ürün görseli" />
+            <div>
+              <strong id="editProductPreviewTitle"></strong>
+              <p id="editProductPreviewMeta" class="muted"></p>
+            </div>
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button value="cancel" class="ghost-button">Kapat</button>
+          <button id="saveProductDetail" value="default" class="primary-button">Panelde Güncelle</button>
+          <button id="sendTrendyolStock" value="default" class="ghost-button">1. Stok Güncelle</button>
+          <button id="sendTrendyolPrice" value="default" class="ghost-button">2. Fiyat Güncelle</button>
+          <button id="sendTrendyolContent" value="default" class="ghost-button">3. İçeriği Gönder</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="imageEditorDialog">
+      <form method="dialog" class="dialog-card image-dialog-card">
+        <h2>Ürün Resmi</h2>
+        <input id="imageEditorSku" type="hidden" />
+        <input id="imageEditorIndex" type="hidden" />
+        <div class="image-editor-preview">
+          <img id="imageEditorPreview" alt="Ürün resmi" />
+        </div>
+        <div id="imageEditorGallery" class="image-editor-gallery"></div>
+        <label class="field full-field">Yeni resim yükle
+          <input id="imageEditorFile" type="file" accept="image/png,image/jpeg,image/webp" />
+        </label>
+        <label class="field full-field">SEO dosya adı <input id="imageEditorSeoName" placeholder="marka-model-renk-urun-gorseli" /></label>
+        <label class="field full-field">Görsel yolu <input id="imageEditorPath" readonly /></label>
+        <div class="dialog-actions">
+          <button value="cancel" class="ghost-button">Kapat</button>
+          <button id="addImageEditor" value="default" class="ghost-button">Resim Ekle</button>
+          <button id="saveImageEditor" value="default" class="primary-button">Kaydet</button>
+          <button id="openImageProductDetail" value="default" class="ghost-button">Düzenle</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
